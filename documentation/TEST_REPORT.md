@@ -83,3 +83,23 @@ Non testé ici : ACL Windows (`icacls`) du dossier de quarantaine — code écri
 | Rafale de 103 fichiers (3 infectés) ⇒ tous analysés, 3 mis en quarantaine, 100 sains intacts | ✅ |
 
 Limite : analyse *après* écriture, pas de blocage avant exécution (voir LIMITATIONS.md).
+
+# Rapport de tests — Phase 6 (protection USB)
+
+* Résultat global : **96 réussis + 1 ignoré (test Win32, exécuté sur la CI Windows)** sous Linux.
+* Détection Windows : GetLogicalDrives, GetDriveTypeW, GetVolumeInformationW, GetDiskFreeSpaceExW,
+  IOCTL_STORAGE_QUERY_PROPERTY (reconnaît aussi les disques durs USB). Surveillance par interrogation toutes les 2 s,
+  plus réaction immédiate quand l'interface reçoit WM_DEVICECHANGE.
+
+| Test | Résultat |
+|---|---|
+| Taille lisible et nom affiché (« KINGSTON (E:) », « 16.0 Go ») | ✅ |
+| Branchement / retrait détectés ; clé déjà présente au démarrage non signalée comme nouvelle | ✅ |
+| Notification WM_DEVICECHANGE ⇒ détection immédiate | ✅ |
+| Erreur d'énumération des lecteurs ⇒ pas de plantage | ✅ |
+| autorun.inf lançant un exécutable ⇒ SUSPECT ; autorun.inf bénin, absent ou corrompu ⇒ rien | ✅ |
+| Aucun processus n'est lancé depuis la clé pendant l'analyse (espion sur subprocess/startfile) | ✅ |
+| Analyse réelle d'une clé (12 fichiers, EICAR + autorun) ; rien n'est supprimé ; quarantaine proposée puis appliquée | ✅ |
+| API Win32 réelle (Windows CI) : aucune boîte de dialogue, C: jamais listé comme amovible | CI Windows |
+
+À tester manuellement : une vraie clé USB sur un PC Windows 10/11.

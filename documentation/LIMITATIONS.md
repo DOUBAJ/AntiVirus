@@ -19,3 +19,7 @@
 6. DOUBAJ ne remplace ni ne désactive Windows Defender.
 7. Les fichiers au-delà de la taille limite sont signalés « non analysés », jamais « sains ».
 8. Les fichiers verrouillés/protégés sont signalés « erreur ».
+
+## USB (phase 6)
+* AR: لا يقوم البرنامج أبداً بفتح أو تشغيل أي ملف من الذاكرة. ملف autorun.inf يُقرأ كنص فقط. الفحص بعد التوصيل لا يمنع وصول تهديد إذا فتح المستخدم ملفاً قبل انتهاء الفحص.
+* FR : aucun fichier de la clé n'est ouvert ni exécuté ; autorun.inf est lu comme texte. L'analyse après insertion n'empêche pas une menace ouverte par l'utilisateur avant la fin de l'analyse.
