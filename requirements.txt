@@ -3,3 +3,6 @@ yara-python>=4.5      # Apache-2.0 - moteur YARA (phase 3)
 watchdog>=4.0         # Apache-2.0 - surveillance des fichiers (phase 5)
 pywin32>=306; sys_platform == "win32"   # PSF - API Windows (USB, ACL, service)
 reportlab>=4.0        # BSD - export PDF (phase 7)
+cryptography>=42      # Apache-2.0/BSD - vérification Ed25519 des mises à jour YARA
+arabic-reshaper>=3.0  # MIT - texte arabe dans les PDF
+python-bidi>=0.4      # LGPLv3 - ordre d'affichage RTL dans les PDF

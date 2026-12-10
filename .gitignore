@@ -7,3 +7,4 @@ dist/
 .venv/
 engines/clamav/*.exe
 engines/clamav/*.dll
+*.key

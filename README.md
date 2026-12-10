@@ -2,7 +2,7 @@
 
 Protection intelligente et analyse de sécurité pour Windows — Développeur : DOUBAJ AHMED
 
-> État : **phases 1 à 6 terminées** (architecture, ClamAV réel, YARA, quarantaine, temps réel, USB ; 97 tests automatisés, CI Windows + Linux).
+> État : **phases 1 à 7 terminées** (ClamAV réel, YARA, quarantaine, temps réel, USB, SQLite, mises à jour signées, rapports CSV/PDF ; 120 tests automatisés, CI Windows + Linux).
 > Voir `documentation/ARCHITECTURE.md` (plan complet) et `documentation/TEST_REPORT.md`.
 
 ## Démarrage (développement)

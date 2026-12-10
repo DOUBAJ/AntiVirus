@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest>=8
 pyinstaller>=6        # GPL with bootloader exception - build EXE (phase 10)
+pypdf>=4            # BSD - vérification des PDF dans les tests

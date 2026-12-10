@@ -103,3 +103,23 @@ Limite : analyse *après* écriture, pas de blocage avant exécution (voir LIMIT
 | API Win32 réelle (Windows CI) : aucune boîte de dialogue, C: jamais listé comme amovible | CI Windows |
 
 À tester manuellement : une vraie clé USB sur un PC Windows 10/11.
+
+# Rapport de tests — Phase 7 (base de données, mises à jour, rapports)
+
+* Résultat global (Linux, non-root) : **118 réussis, 2 ignorés** (téléchargement freshclam réel : activé seulement sur la CI Windows ; API Win32 USB).
+
+| Domaine | Tests | Résultat |
+|---|---|---|
+| SQLite : historique d'une vraie analyse (EICAR, nom de fichier arabe), seuls les résultats non sains stockés, statistiques du tableau de bord | ✅ |
+| Statut des menaces (quarantaine, restauration…), journal des actions avec confirmation utilisateur, statut invalide refusé | ✅ |
+| Persistance des mises à jour, erreurs, paramètres ; contrôle d'intégrité SQLite | ✅ |
+| 8 threads écrivant en parallèle (400 lignes) ; injection SQL sans effet | ✅ |
+| freshclam : analyse de la sortie (succès, « Bad CVD signature »), configuration HTTPS uniquement, miroir http:// refusé | ✅ |
+| Téléchargement réel de la base officielle ClamAV | CI Windows (job `windows-official-db`) |
+| Règles YARA via **vrai serveur HTTPS local** : installation signée Ed25519 puis utilisée par le moteur, sauvegarde de l'ancienne version | ✅ |
+| Refus : mauvaise clé, fichier modifié après signature (anciennes règles intactes), manifeste modifié, retour à une version antérieure, règle invalide, certificat TLS non fiable, URL http://, nom `../../evil.yar` | ✅ |
+| CSV : UTF-8 avec BOM (arabe dans Excel), 5 fichiers, neutralisation des formules (`=HYPERLINK`) | ✅ |
+| PDF français et arabe (police DejaVu intégrée, texte arabe mis en forme RTL), graphique par catégorie | ✅ |
+
+Clé de signature des règles YARA : la clé publique est intégrée au programme ; la clé privée est livrée séparément
+(dossier `secrets/` du projet, **jamais dans Git**).
