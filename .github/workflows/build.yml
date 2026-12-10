@@ -1,0 +1,80 @@
+name: build-windows
+
+# Builds DOUBAJ ANTIVIRUS for Windows: portable folder, Setup.exe (Inno Setup) and the final ZIP.
+# Then verifies the result on the Windows runner: self-test of the frozen EXE (bundled ClamAV
+# detects EICAR), silent install, self-test of the installed copy, silent uninstall.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: ["installer/**", "doubaj/**", ".github/workflows/build.yml", "requirements*.txt"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python dependencies
+        run: pip install -r requirements-dev.txt pillow
+      - name: Fetch official ClamAV (signature check)
+        shell: pwsh
+        run: ./installer/fetch_clamav.ps1
+      - name: Icon
+        run: python installer/make_icon.py
+      - name: PyInstaller (one-folder, no UPX)
+        run: pyinstaller --noconfirm --distpath dist --workpath build installer/doubaj.spec
+      - name: Self-test of the frozen program
+        shell: pwsh
+        run: |
+          $p = Start-Process "dist\DOUBAJ Antivirus\DOUBAJ_Antivirus.exe" -ArgumentList "--selftest","$pwd\selftest.json" -Wait -PassThru
+          Get-Content selftest.json
+          if ($p.ExitCode -ne 0) { throw "selftest failed ($($p.ExitCode))" }
+      - name: Portable edition
+        shell: pwsh
+        run: |
+          $v = python -c "import doubaj; print(doubaj.APP_VERSION)"
+          New-Item -ItemType Directory dist\portable | Out-Null
+          Copy-Item "dist\DOUBAJ Antivirus" "dist\portable\DOUBAJ Antivirus Portable" -Recurse
+          Set-Content "dist\portable\DOUBAJ Antivirus Portable\portable.flag" "Les données sont enregistrées dans le dossier data à côté du programme."
+          Compress-Archive "dist\portable\DOUBAJ Antivirus Portable" "dist\DOUBAJ_Antivirus_Portable_$v.zip"
+          "VERSION=$v" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$env:VERSION installer\doubaj_setup.iss
+      - name: Install / self-test / uninstall (silent)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\DOUBAJ_Antivirus_Setup_*.exe | Select-Object -First 1
+          $dir = "C:\Program Files\DOUBAJ Antivirus"
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exit $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\DOUBAJ_Antivirus.exe")) { throw "not installed" }
+          if (-not (Test-Path "$dir\_internal\engines\clamav\clamscan.exe")) { throw "ClamAV missing" }
+          $p = Start-Process "$dir\DOUBAJ_Antivirus.exe" -ArgumentList "--selftest","$pwd\installed.json" -Wait -PassThru
+          Get-Content installed.json
+          if ($p.ExitCode -ne 0) { throw "installed selftest failed" }
+          $p = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait -PassThru
+          Start-Sleep 5
+          if (Test-Path "$dir") { Get-ChildItem $dir -Recurse; throw "uninstall left files" }
+          Write-Host "Installation et désinstallation propres."
+      - name: Final ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory final | Out-Null
+          Copy-Item dist\DOUBAJ_Antivirus_Setup_*.exe final\
+          Copy-Item dist\DOUBAJ_Antivirus_Portable_*.zip final\
+          Copy-Item documentation final\documentation -Recurse
+          Copy-Item LICENSE.txt, README.md, selftest.json final\
+          Get-FileHash final\*.exe, final\*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Out-File final\SHA256SUMS.txt -Encoding utf8
+          Get-Content final\SHA256SUMS.txt
+          Compress-Archive final\* "DOUBAJ_ANTIVIRUS_$env:VERSION.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DOUBAJ_ANTIVIRUS_${{ env.VERSION }}
+          path: DOUBAJ_ANTIVIRUS_*.zip

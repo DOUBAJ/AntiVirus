@@ -18,15 +18,18 @@ def app_dir() -> Path:
 
 
 def default_data_dir() -> Path:
-    """Per-machine data: %PROGRAMDATA%\\DOUBAJ Antivirus on Windows.
+    """Per-user data: %LOCALAPPDATA%\\DOUBAJ Antivirus on Windows.
 
     The portable edition sets DOUBAJ_DATA_DIR to a folder next to the EXE.
     """
     env = os.environ.get("DOUBAJ_DATA_DIR")
     if env:
         return Path(env)
+    if (app_dir() / "portable.flag").is_file():          # portable edition: data next to the EXE
+        return app_dir() / "data"
     if IS_WINDOWS:
-        base = os.environ.get("PROGRAMDATA") or os.environ.get("LOCALAPPDATA") or str(Path.home())
+        # per-user data: each Windows account has its own quarantine and history
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home())
         return Path(base) / "DOUBAJ Antivirus"
     return Path.home() / ".local" / "share" / "doubaj-antivirus"
 

@@ -226,12 +226,17 @@ class QuarantineVault:
             raise QuarantineError(f"élément introuvable: {item_id}") from None
 
     def restore(self, item_id: str, *, confirm: bool = False,
-                destination: str | None = None) -> Path:
-        """Restore to the original path (or `destination`). Never overwrites a file."""
+                destination: str | None = None, allow_system: bool = False) -> Path:
+        """Restore to the original path (or `destination`). Never overwrites a file and
+        never writes into system folders (the metadata file could have been altered)."""
         if not confirm:
             raise ConfirmationRequired("la restauration nécessite la confirmation de l'utilisateur")
         item = self.get(item_id)
         dest = Path(destination or item.original_path)
+        if not dest.is_absolute():
+            raise QuarantineError("chemin de restauration non absolu refusé")
+        if not allow_system and is_system_path(str(dest), self._system_roots):
+            raise QuarantineError(f"restauration dans un dossier système refusée: {dest}")
         if dest.exists():
             raise QuarantineError(f"un fichier existe déjà à cet emplacement: {dest}")
         dest.parent.mkdir(parents=True, exist_ok=True)

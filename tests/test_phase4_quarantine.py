@@ -204,3 +204,16 @@ def test_corrupt_metadata_does_not_crash_listing(vault, infected):
     vault.quarantine(str(infected), "EICAR", "ClamAV")
     (vault.dir / "deadbeef.json").write_text("{ pas du json")
     assert len(vault.items()) == 1
+
+
+def test_restore_into_system_folder_refused(vault, infected, tmp_path):
+    item = vault.quarantine(str(infected), "EICAR", "ClamAV")
+    meta = vault.dir / f"{item.id}.json"
+    data = json.loads(meta.read_text())
+    data["original_path"] = str(tmp_path / "Windows" / "System32" / "evil.dll")   # altered metadata
+    meta.write_text(json.dumps(data))
+    with pytest.raises(QuarantineError, match="système"):
+        vault.restore(item.id, confirm=True)
+    with pytest.raises(QuarantineError, match="absolu"):
+        vault.restore(item.id, confirm=True, destination="relatif.exe")
+    assert len(vault.items()) == 1

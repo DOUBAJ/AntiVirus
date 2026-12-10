@@ -8,3 +8,7 @@ dist/
 engines/clamav/*.exe
 engines/clamav/*.dll
 *.key
+dist/
+build/
+installer/doubaj.ico
+installer/icon_256.png

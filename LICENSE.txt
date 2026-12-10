@@ -1,0 +1,26 @@
+DOUBAJ ANTIVIRUS
+Copyright (c) 2026 DOUBAJ AHMED. Tous droits réservés.
+
+Le code source de DOUBAJ ANTIVIRUS appartient à son auteur, DOUBAJ AHMED.
+(L'auteur peut choisir ultérieurement une licence open source, par exemple MIT ou GPL.)
+
+----------------------------------------------------------------------------------------
+COMPOSANTS TIERS (distribués avec le programme, chacun sous sa propre licence)
+----------------------------------------------------------------------------------------
+ClamAV ............ GPL-2.0          Cisco Talos  - exécutable séparé (engines/clamav, voir COPYING)
+                                     Code source : https://github.com/Cisco-Talos/clamav
+Signatures ClamAV . Cisco Talos      téléchargées par freshclam, non incluses dans l'installateur
+YARA / yara-python  BSD-3 / Apache-2.0
+Qt 6 / PySide6 .... LGPL-3.0         bibliothèques dynamiques remplaçables (dossier _internal)
+                                     Code source : https://code.qt.io
+Python ............ PSF License
+SQLite ............ Domaine public
+watchdog .......... Apache-2.0
+pywin32 ........... PSF
+cryptography ...... Apache-2.0 / BSD
+reportlab ......... BSD
+arabic-reshaper ... MIT
+python-bidi ....... LGPL-3.0
+Pillow (build) .... MIT-CMU (utilisé seulement pour générer l'icône)
+DejaVu Sans ....... Licence Bitstream Vera / DejaVu (assets/fonts/DejaVu-LICENSE.txt)
+PyInstaller ....... GPL-2.0 avec exception pour le bootloader (n'impose pas de licence au programme)
