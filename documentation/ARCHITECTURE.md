@@ -83,14 +83,14 @@ doubaj-antivirus/
 | 6 | USB: كشف الأقراص القابلة للإزالة (WM_DEVICECHANGE / GetDriveType) | فحص مجلد يحاكي قرصاً؛ API Windows مختبرة على GitHub Actions؛ اختبار يدوي بذاكرة حقيقية مطلوب | ✅ 10/10 |
 | 7 | SQLite + التحديثات (freshclam، قواعد YARA موقعة) + تقارير CSV/PDF | سجلات صحيحة، رفض تحديث بتوقيع/هاش خاطئ | ✅ 31 اختباراً |
 | 8 | الواجهة النهائية (9 صفحات، عربي/فرنسي، رسوم بيانية) | اختبارات Qt offscreen + لقطات شاشة | ✅ 13/13 |
-| 9 | اختبارات أمنية ووظيفية شاملة | تقرير الاختبارات | ⏳ |
-| 10 | PyInstaller (Portable) + Inno Setup (Setup.exe) + ZIP | **يتطلب جهاز Windows** (انظر أدناه) | ⏳ |
+| 9 | اختبارات أمنية ووظيفية شاملة | تقرير الاختبارات | ✅ (اختبارات Windows على GitHub Actions) |
+| 10 | PyInstaller (Portable) + Inno Setup (Setup.exe) + ZIP | بناء واختبار تثبيت/إزالة حقيقي على Windows عبر GitHub Actions | ✅ |
 
 ## 6. ما لا يمكن تنفيذه أو التحقق منه في بيئة التطوير الحالية
 
 بيئة العمل الحالية هي حاوية Linux في السحابة:
 
-* **بناء Setup.exe وPortable EXE** يتطلب Windows (PyInstaller لا يُنتج EXE لـ Windows من Linux بشكل موثوق، وInno Setup برنامج Windows). سأجهّز كل ملفات البناء وسكربت واحداً (`installer/build_windows.ps1`) + GitHub Actions على `windows-latest` يبني الحزمة ويشغّل الاختبارات على Windows حقيقي.
+* **بناء Setup.exe وPortable EXE** يتطلب Windows: يتم عبر GitHub Actions على `windows-latest` (workflow `build-windows`) الذي يبني الحزمة ويختبر التثبيت والإزالة على Windows حقيقي.
 * **سلوك Windows API الحقيقي** (ACL مجلد العزل، إشعارات USB، ReadDirectoryChangesW) يُكتب بالكود ويُختبر على Windows عبر نفس GitHub Actions أو على جهازك.
 * **قاعدة تواقيع ClamAV الرسمية:** الخادم `database.clamav.net` محجوب في شبكة هذه البيئة، لذلك الاختبارات هنا تستعمل ملف تواقيع محلياً بالصيغة الرسمية لـ ClamAV (`.hdb`) يحوي توقيع EICAR فقط. المحرك نفسه حقيقي (ClamAV 1.5.5). على Windows يُنزّل freshclam القاعدة الرسمية كاملة، ويمكن تشغيل نفس الاختبارات عليها بـ `DOUBAJ_CLAMAV_DB=<dossier>`.
 * **التوقيع الرقمي للـ EXE** يحتاج شهادة Code Signing تملكها أنت.

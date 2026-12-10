@@ -142,3 +142,36 @@ Clé de signature des règles YARA : la clé publique est intégrée au programm
 | USB : clé détectée ⇒ notification avec nom et taille ; analyse ; fichier infecté non supprimé | ✅ |
 | Paramètres enregistrés (taille max, exclusions, langue) ; passage immédiat en arabe | ✅ |
 | Mise à jour YARA avec URL http:// ⇒ échec affiché et enregistré | ✅ |
+
+# Rapport de tests — Phase 9 (sécurité, Windows réel)
+
+Tests exécutés sur `windows-latest` (Windows Server 2025, GitHub Actions) avec ClamAV 1.5.5 officiel :
+
+| Test | Résultat |
+|---|---|
+| ACL du coffre : héritage supprimé, utilisateur + SYSTEM (+ Administrateurs), ni « Everyone » ni « Users » ; fichiers stockés héritent de cette ACL | ✅ |
+| Fichier verrouillé (ouvert sans partage) ⇒ ERREUR (jamais « sain ») | ✅ |
+| Quarantaine d'un fichier verrouillé ou impossible à supprimer ⇒ annulation complète, original intact, coffre vide | ✅ |
+| Lecture refusée par ACL ⇒ ERREUR ; fichier intact | ✅ |
+| Restauration vers un dossier système (métadonnée falsifiée) ou chemin relatif ⇒ refusée | ✅ (tous OS) |
+| Détection des chemins système (%WINDIR%, Program Files) ; cibles de l'analyse rapide ; données par utilisateur (%LOCALAPPDATA%) | ✅ |
+| Base officielle ClamAV téléchargée par freshclam (main 63, daily 28207, bytecode 339, ~3,6 M signatures) puis tests du scanner avec cette base | ✅ |
+
+Revue de sécurité du code : `documentation/REVUE_SECURITE.md` (1 problème trouvé et corrigé).
+
+# Rapport de tests — Phase 10 (EXE, Setup.exe, portable)
+
+Workflow `build-windows`, exécution réussie (10/12/2026) :
+
+| Étape | Résultat |
+|---|---|
+| ClamAV 1.5.5 officiel téléchargé en HTTPS, SHA-256 épinglé vérifié | ✅ |
+| PyInstaller (dossier, **sans UPX**, informations de version, icône), `DOUBAJ_Antivirus.exe` | ✅ |
+| Autotest de l'EXE construit : ClamAV intégré détecte EICAR, 5 règles YARA, quarantaine aller-retour | ✅ |
+| Inno Setup : `DOUBAJ_Antivirus_Setup_0.9.0.exe` (FR/AR, Windows 10+ x64) | ✅ |
+| Installation silencieuse dans Program Files, autotest de la copie installée | ✅ |
+| Désinstallation silencieuse : **aucun fichier restant** dans Program Files ; les données utilisateur ne sont supprimées qu'avec confirmation | ✅ |
+| Version portable (`portable.flag`, données dans `data\`) + archive finale avec `SHA256SUMS.txt` | ✅ |
+
+Non vérifié automatiquement : interface sur un écran réel (les captures sont rendues hors écran), vraie clé USB,
+avertissement SmartScreen (dépend de la réputation / signature).

@@ -27,4 +27,7 @@ $dst = Join-Path $root "engines\clamav"
 Get-ChildItem $dst -Exclude README.md -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 Copy-Item "$src\*" $dst -Recurse -Exclude *.pdb, *.conf.sample
 Copy-Item "$src\*.conf.sample" $dst -ErrorAction SilentlyContinue
+# not needed at runtime: developer libraries, headers, manual (keeps the package smaller)
+Get-ChildItem $dst -Recurse -Include *.lib, *.pdb | Remove-Item -Force
+foreach ($d in "UserManual", "include") { Remove-Item (Join-Path $dst $d) -Recurse -Force -ErrorAction SilentlyContinue }
 Write-Host "ClamAV $Version copié dans $dst"
