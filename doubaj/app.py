@@ -37,6 +37,8 @@ def selftest(out_path: str) -> int:
         bindir = find_clamav_dir("", app_dir())
         report["checks"]["clamav_dir"] = str(bindir)
         try:
+            if bindir is None:
+                raise RuntimeError("moteur ClamAV introuvable dans engines/clamav")
             eng = ClamscanBackend(str(bindir / f"clamscan{EXE}"), str(db))
             r = eng.scan_file(str(sample))
             report["checks"]["clamav_version"] = eng.info().version

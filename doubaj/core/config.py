@@ -11,7 +11,16 @@ IS_WINDOWS = sys.platform == "win32"
 
 
 def app_dir() -> Path:
-    """Folder containing the program (frozen EXE or source checkout)."""
+    """Folder containing the program's resources (assets, engines, rules).
+
+    Frozen build: PyInstaller's resource folder (`_internal` next to the EXE)."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return Path(__file__).resolve().parents[2]
+
+
+def exe_dir() -> Path:
+    """Folder containing DOUBAJ_Antivirus.exe (or the source checkout)."""
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parents[2]
@@ -25,8 +34,8 @@ def default_data_dir() -> Path:
     env = os.environ.get("DOUBAJ_DATA_DIR")
     if env:
         return Path(env)
-    if (app_dir() / "portable.flag").is_file():          # portable edition: data next to the EXE
-        return app_dir() / "data"
+    if (exe_dir() / "portable.flag").is_file():          # portable edition: data next to the EXE
+        return exe_dir() / "data"
     if IS_WINDOWS:
         # per-user data: each Windows account has its own quarantine and history
         base = os.environ.get("LOCALAPPDATA") or str(Path.home())
