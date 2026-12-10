@@ -160,7 +160,7 @@ def test_is_system_path():
     assert not is_system_path("/fake/WindowsApps/x.dll", roots)
 
 
-@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="non applicable en root")
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="test POSIX (non applicable sous Windows ou en root)")
 def test_unreadable_file_left_untouched(vault, tmp_path):
     p = tmp_path / "verrouillé.exe"
     p.write_bytes(EICAR)
@@ -174,7 +174,7 @@ def test_unreadable_file_left_untouched(vault, tmp_path):
     assert not list(vault.dir.glob("*.dqf"))
 
 
-@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="non applicable en root")
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="test POSIX (non applicable sous Windows ou en root)")
 def test_undeletable_original_rolls_back(vault, tmp_path):
     d = tmp_path / "lecture_seule"
     d.mkdir()

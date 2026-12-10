@@ -178,8 +178,38 @@ class ClamscanBackend:
     def scan_file(self, path: str) -> FileResult:
         return next(iter(self.scan_files([path])))
 
-    def scan_files(self, paths: list[str]) -> list[FileResult]:
+    @staticmethod
+    def _needs_stdin(path: str) -> bool:
+        """clamscan.exe reads --file-list in the ANSI code page, so paths with Arabic or
+        other non-ASCII characters are sent through stdin instead."""
+        return sys.platform == "win32" and not path.isascii()
+
+    def scan_via_stdin(self, path: str) -> FileResult:
+        try:
+            with open(path, "rb") as f:
+                proc = subprocess.run(self._base_args() + ["-"], stdin=f, capture_output=True,
+                                      text=True, errors="replace", creationflags=_CREATE_NO_WINDOW)
+        except OSError as e:
+            return FileResult(path, Verdict.ERROR, error=e.strerror or str(e))
+        for line in proc.stdout.splitlines():
+            line = line.rstrip()
+            if line.endswith(" FOUND"):
+                name = line[: -len(" FOUND")].rsplit(": ", 1)[-1]
+                return FileResult(path, Verdict.INFECTED, [classify_clamav(name)])
+            if line.endswith(": OK"):
+                return FileResult(path, Verdict.CLEAN)
+        err = (proc.stderr.strip().splitlines() or [f"clamscan exit code {proc.returncode}"])[-1]
+        return FileResult(path, Verdict.ERROR, error=err)
+
+    def scan_files(self, paths: list[str], force_stdin: bool = False) -> list[FileResult]:
         """One clamscan process for many files (DB loaded once)."""
+        stdin_paths = {p for p in paths if force_stdin or self._needs_stdin(p)}
+        if stdin_paths:
+            listed = [p for p in paths if p not in stdin_paths]
+            by_path = {p: self.scan_via_stdin(p) for p in stdin_paths}
+            if listed:
+                by_path.update(zip(listed, self.scan_files(listed)))
+            return [by_path[p] for p in paths]
         import tempfile
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt", encoding="utf-8") as lst:
             lst.write("\n".join(paths))

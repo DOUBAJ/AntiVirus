@@ -76,6 +76,12 @@ class TestClamscan:
         eng = ClamscanBackend(CLAMSCAN, str(clamav_db), scan_archives=False)
         assert eng.scan_file(str(z)).verdict == Verdict.CLEAN
 
+    def test_stdin_mode(self, engine, eicar_file, clean_file, tmp_path):
+        res = engine.scan_files([str(eicar_file), str(clean_file)], force_stdin=True)
+        assert [r.verdict for r in res] == [Verdict.INFECTED, Verdict.CLEAN]
+        assert res[0].path == str(eicar_file)
+        assert engine.scan_via_stdin(str(tmp_path / "absent")).verdict == Verdict.ERROR
+
     def test_unicode_and_spaces_in_path(self, engine, tmp_path):
         d = tmp_path / "مجلد التحميل" / "Mes documents"
         d.mkdir(parents=True)
@@ -255,7 +261,7 @@ class TestScanJob:
         assert s.state == "finished" and len(s.threats) == 1
 
     @pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0,
-                        reason="les permissions POSIX ne s'appliquent pas à root")
+                        reason="test POSIX (non applicable sous Windows ou en root)")
     def test_protected_file_reported_as_error(self, clamd_server, tmp_path):
         p = tmp_path / "protege.txt"
         p.write_text("secret")
