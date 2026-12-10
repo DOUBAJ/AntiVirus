@@ -369,7 +369,8 @@ def test_pdf_export(tmp_path, lang):
     pdftotext = shutil.which("pdftotext")
     if pdftotext:
         import subprocess
-        text = subprocess.run([pdftotext, str(p), "-"], capture_output=True, text=True).stdout
+        text = subprocess.run([pdftotext, "-enc", "UTF-8", str(p), "-"],
+                              capture_output=True).stdout.decode("utf-8", "replace")
     else:
         text = "\n".join(page.extract_text() for page in PdfReader(str(p)).pages)
     text = " ".join(text.split())
