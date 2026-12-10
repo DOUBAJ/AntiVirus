@@ -162,3 +162,10 @@ def test_scan_job_clamav_plus_yara(clamd_server, engine, tmp_path):
     assert by_name["README_DECRYPT.txt"].verdict == Verdict.SUSPICIOUS
     assert by_name["README_DECRYPT.txt"].detections[0].confirmed is False
     assert s.files_scanned == 3
+
+
+def test_non_ascii_path(engine, tmp_path):
+    d = tmp_path / "التنزيلات" / "Téléchargements"
+    d.mkdir(parents=True)
+    p = _w(d, "LISEZ_MOI_RANÇON.txt", RANSOM_NOTE)
+    assert engine.scan_file(str(p)).verdict == Verdict.SUSPICIOUS

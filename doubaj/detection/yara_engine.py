@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -99,8 +100,17 @@ class YaraEngine:
         ext = p.suffix.lower().lstrip(".")
         externals = {"filename": p.name.lower(), "filepath": str(p).lower(), "extension": ext}
         out: list[YaraMatchInfo] = []
+        # libyara opens files with the ANSI API on Windows: non-ASCII paths (Arabic,
+        # accents) are read by Python and passed as data instead.
+        data = None
+        if sys.platform == "win32" and not str(p).isascii():
+            with open(p, "rb") as f:
+                data = f.read(self.max_bytes + 1)
         for ns, rules in self._compiled:
-            matches = rules.match(filepath=str(p), externals=externals, timeout=self.timeout)
+            if data is not None:
+                matches = rules.match(data=data, externals=externals, timeout=self.timeout)
+            else:
+                matches = rules.match(filepath=str(p), externals=externals, timeout=self.timeout)
             for m in matches:
                 meta = dict(m.meta)
                 out.append(YaraMatchInfo(
@@ -123,7 +133,7 @@ class YaraEngine:
             matches = self.match_file(path)
         except yara.TimeoutError:
             return FileResult(path, Verdict.ERROR, size=size, error="YARA: délai dépassé")
-        except yara.Error as e:
+        except (yara.Error, OSError) as e:
             return FileResult(path, Verdict.ERROR, size=size, error=f"YARA: {e}")
         if not matches:
             return FileResult(path, Verdict.CLEAN, size=size)
