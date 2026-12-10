@@ -377,7 +377,7 @@ def test_pdf_export(tmp_path, lang):
     assert "daily 27850" in text and "Accès refusé" in text
     if lang == "fr" or pdftotext:
         assert "DOUBAJ ANTIVIRUS" in text
-    if lang == "ar":
+    if lang == "ar" and pdftotext:   # pypdf alone does not extract shaped Arabic reliably
         assert any("\u0600" <= c <= "\u06FF" or "\uFE70" <= c <= "\uFEFF" for c in text)
 
 
