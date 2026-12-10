@@ -1,0 +1,21 @@
+# حدود الحماية — Limites de la protection (mise à jour : phase 4)
+
+## العربية
+1. **الكشف يعتمد على التواقيع والقواعد.** ClamAV يكتشف البرمجيات المعروفة في قاعدته فقط. البرمجيات الجديدة جداً (Zero-day) قد لا تُكتشف.
+2. **YARA = مؤشر وليس دليلاً.** أي تطابق YARA يظهر «مشبوهاً» ويحتاج قرارك.
+3. **الحماية الفورية (المرحلة 5) تعمل في وضع المستخدم:** تفحص الملف بعد إنشائه أو تعديله، ولا تمنع تشغيله قبل الفحص. المنع المسبق يتطلب برنامج تشغيل Minifilter موقّعاً من Microsoft، وهو غير مطوّر.
+4. **فحص USB عند التوصيل** لا يمنع بالضرورة وصول تهديد قبل انتهاء الفحص.
+5. **الحجر الصحي:** الملف المعزول مشفّر ومحمي بصلاحيات (المستخدم الحالي + SYSTEM + Administrators فقط). لكن برنامجاً يعمل بحساب المستخدم نفسه يمكنه نظرياً الوصول إلى المجلد. العزل الكامل يتطلب خدمة Windows تعمل بحساب SYSTEM (تطوير مستقبلي).
+6. **DOUBAJ لا يحل محل Windows Defender** ولا يعطّله. يُنصح بإبقائه مفعلاً.
+7. **الملفات الكبيرة** فوق الحد المضبوط (افتراضياً 200 ميغابايت) تُسجَّل «لم تُفحص» ولا تُعتبر نظيفة.
+8. **الملفات المحمية أو المقفلة** تُسجَّل «خطأ» في التقرير.
+
+## Français
+1. Détection par signatures (ClamAV) et règles (YARA) : les menaces inconnues (zero-day) peuvent échapper.
+2. Une correspondance YARA = fichier **suspect**, pas une infection confirmée.
+3. Protection en temps réel en mode utilisateur : analyse *après* création/modification, sans blocage préalable de l'exécution (nécessiterait un pilote minifilter signé, non développé).
+4. L'analyse USB à l'insertion n'empêche pas forcément une menace d'atteindre le système.
+5. Quarantaine chiffrée et protégée par ACL (utilisateur courant, SYSTEM, Administrateurs). Un processus du même utilisateur peut théoriquement y accéder ; l'isolation complète demande un service Windows SYSTEM (évolution future).
+6. DOUBAJ ne remplace ni ne désactive Windows Defender.
+7. Les fichiers au-delà de la taille limite sont signalés « non analysés », jamais « sains ».
+8. Les fichiers verrouillés/protégés sont signalés « erreur ».

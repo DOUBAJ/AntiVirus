@@ -1,0 +1,17 @@
+# DOUBAJ ANTIVIRUS
+
+Protection intelligente et analyse de sécurité pour Windows — Développeur : DOUBAJ AHMED
+
+> État : **phases 1 à 5 terminées** (architecture, ClamAV réel, YARA, quarantaine, temps réel ; 86 tests automatisés).
+> Voir `documentation/ARCHITECTURE.md` (plan complet) et `documentation/TEST_REPORT.md`.
+
+## Démarrage (développement)
+
+```bash
+pip install -r requirements-dev.txt
+# ClamAV doit être installé (Windows : copier clamd.exe/clamscan.exe/freshclam.exe dans engines/clamav)
+python -m pytest -v tests
+python -m doubaj.cli --database <dossier-signatures> scan C:\Users\Moi\Downloads
+```
+
+Tester avec la base officielle ClamAV : `set DOUBAJ_CLAMAV_DB=C:\ProgramData\DOUBAJ Antivirus\clamav-db` puis `pytest`.
