@@ -123,3 +123,22 @@ Limite : analyse *après* écriture, pas de blocage avant exécution (voir LIMIT
 
 Clé de signature des règles YARA : la clé publique est intégrée au programme ; la clé privée est livrée séparément
 (dossier `secrets/` du projet, **jamais dans Git**).
+
+# Rapport de tests — Phase 8 (interface graphique)
+
+* PySide6 6.12, tests pilotant la vraie fenêtre (Qt offscreen) avec le vrai moteur clamd.
+* Résultat global (Linux, non-root) : **131 réussis, 2 ignorés**. Captures d'écran FR/AR : `documentation/screenshots/`
+  (la CI Windows produit aussi les captures rendues sous Windows, artefact `screenshots-windows`).
+
+| Test | Résultat |
+|---|---|
+| Statut du moteur (clamd, version, 5 règles YARA) ; ClamdManager démarre un vrai clamd et détecte EICAR ; base absente ⇒ erreur claire | ✅ |
+| Les 9 pages s'ouvrent en français (LTR) et en arabe (RTL) | ✅ |
+| Accueil sans analyse : compteurs à 0, graphiques vides (« aucune donnée »), aucun chiffre fictif | ✅ |
+| Parcours complet : analyse (14 fichiers, 1 menace confirmée + 1 suspecte), progression 100 %, notification ; refus de confirmation ⇒ rien n'est déplacé ; quarantaine ; tableau de bord et graphiques mis à jour ; restauration identique ; historique ; export CSV et PDF | ✅ |
+| Faux positif (fichier conservé) ; suppression définitive refusée puis confirmée | ✅ |
+| Pause / reprise / annulation depuis l'interface, analyse enregistrée « annulée » | ✅ |
+| Temps réel depuis l'interface : EICAR créé ⇒ alerte, quarantaine auto (menace confirmée), notification | ✅ |
+| USB : clé détectée ⇒ notification avec nom et taille ; analyse ; fichier infecté non supprimé | ✅ |
+| Paramètres enregistrés (taille max, exclusions, langue) ; passage immédiat en arabe | ✅ |
+| Mise à jour YARA avec URL http:// ⇒ échec affiché et enregistré | ✅ |

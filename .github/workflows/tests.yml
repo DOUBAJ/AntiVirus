@@ -25,7 +25,16 @@ jobs:
       - name: Show ClamAV version
         run: clamscan --version
       - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          DOUBAJ_SCREENSHOT_DIR: ${{ github.workspace }}\screenshots
         run: python -m pytest -v -rs tests
+      - name: Upload GUI screenshots (rendered on Windows)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-windows
+          path: screenshots
 
   linux:
     runs-on: ubuntu-latest
@@ -34,9 +43,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y clamav clamav-daemon
+      - run: sudo apt-get update && sudo apt-get install -y clamav clamav-daemon libegl1 libxkbcommon0 poppler-utils
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -v -rs tests
+        env:
+          QT_QPA_PLATFORM: offscreen
 
   windows-official-db:
     # Downloads the real ClamAV signature database with freshclam (signed by Cisco Talos)
