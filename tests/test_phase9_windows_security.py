@@ -99,7 +99,7 @@ def test_access_denied_by_acl_reported(clamd_server, tmp_path):
     try:
         s = ScanJob(clamd_server, ScanType.CUSTOM, [tmp_path]).run()
     finally:
-        icacls(p, "/remove:d", user)
+        icacls(p, "/reset")
     assert s.state == "finished"
     assert [Path(e.path).name for e in s.errors] == ["interdit.txt"]
     assert p.read_text() == "secret"
