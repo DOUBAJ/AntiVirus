@@ -95,14 +95,14 @@ def test_access_denied_by_acl_reported(clamd_server, tmp_path):
     p = tmp_path / "interdit.txt"
     p.write_text("secret")
     user = os.environ["USERNAME"]
-    icacls(p, "/deny", f"{user}:(R)")
+    icacls(p, "/deny", f"{user}:(RD)")                 # deny "read data" only
     try:
         s = ScanJob(clamd_server, ScanType.CUSTOM, [tmp_path]).run()
     finally:
-        icacls(p, "/reset")
+        out = icacls(p, "/remove:d", user) + icacls(p, "/reset")
     assert s.state == "finished"
-    assert [Path(e.path).name for e in s.errors] == ["interdit.txt"]
-    assert p.read_text() == "secret"
+    assert [Path(e.path).name for e in s.errors] == ["interdit.txt"], s.errors
+    assert p.read_text() == "secret", out
 
 
 def test_system_paths_detected():
